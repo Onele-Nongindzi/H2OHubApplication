@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management • H2OHub Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+</head>
+<body class="bg-gray-50">
+
+<!-- Loading Spinner -->
+<div id="loading" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
+    <div class="bg-white p-10 rounded-2xl shadow-2xl text-center">
+        <i class="fas fa-spinner fa-spin text-6xl text-blue-600 mb-4"></i>
+        <p class="text-xl font-semibold text-gray-700">Loading orders...</p>
+    </div>
+</div>
+
+<!-- Fixed Header -->
+<header class="fixed top-0 left-0 right-0 z-40 h-16 bg-white border-b border-gray-200 shadow-md">
+    <div class="flex items-center justify-between px-6 h-full">
+        <h1 class="text-2xl font-bold text-blue-700">H2OHub Admin</h1>
+        <div class="flex items-center gap-6">
+            <div class="relative">
+                <i class="fas fa-search absolute left-3 top-3.5 text-gray-400"></i>
+                <input type="text" id="searchInput" placeholder="Search by order ID, name, phone..." class="pl-10 pr-4 py-3 w-96 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            </div>
+            <button class="relative p-2 hover:bg-gray-100 rounded-xl transition">
+                <i class="fas fa-bell text-2xl text-gray-600"></i>
+                <span class="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full animate-pulse"></span>
+            </button>
+
+            <!-- DYNAMIC AVATAR WITH REAL INITIALS -->
+            <div id="adminAvatar" class="w-11 h-11 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-2xl border-4 border-white">
+                ??
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Fixed Sidebar -->
+<aside class="fixed left-0 top-16 bottom-0 w-64 bg-white border-r border-gray-200 pt-8 overflow-y-auto z-30">
+    <nav class="px-4 space-y-2">
+        <a href="/admin/dashboard.html" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/admin/user-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition"><i class="fas fa-users"></i> User Management</a>
+        <a href="/admin/product-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition"><i class="fas fa-box"></i> Product Management</a>
+        <a href="/admin/order-management.html" class="flex items-center gap-3 px-4 py-3 bg-blue-50 text-blue-700 font-bold rounded-lg border-r-4 border-blue-700 shadow-sm"><i class="fas fa-shopping-bag"></i> Order Management</a>
+        <a href="/admin/partner-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition"><i class="fas fa-truck"></i> Partner Management</a>
+        <a href="/admin/report-analytics.html" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition"><i class="fas fa-chart-bar"></i> Reports & Analytics</a>
+        <a href="/admin/settings.html" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition"><i class="fas fa-cog"></i> Settings</a>
+    </nav>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 pt-20 px-8 pb-10 min-h-screen">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h2 class="text-4xl font-bold text-gray-800">Order Management</h2>
+                <p class="text-gray-600 mt-2">Manage and track all customer orders</p>
+            </div>
+            <button onclick="exportCsv()" class="bg-blue-600 hover:bg-green-700 text-white px-8 py-4 rounded-xl font-bold flex items-center gap-3 shadow-xl transition transform hover:scale-105">
+                <i class="fas fa-file-export text-xl"></i> Export to CSV
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 border border-gray-100">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <input type="text" id="filterSearch" placeholder="Search by order ID, customer, phone..." class="border border-gray-300 rounded-xl px-5 py-3.5 focus:ring-4 focus:ring-blue-200 focus:border-blue-500 outline-none">
+                <select id="filterStatus" class="border border-gray-300 rounded-xl px-5 py-3.5 focus:ring-4 focus:ring-blue-200 focus:border-blue-500 outline-none">
+                    <option value="">All Status</option>
+                    <option>Processing</option>
+                    <option>Out for Delivery</option>
+                    <option>Delivered</option>
+                    <option>Returned</option>
+                </select>
+                <input type="date" id="filterFrom" class="border border-gray-300 rounded-xl px-5 py-3.5">
+                <input type="date" id="filterTo" class="border border-gray-300 rounded-xl px-5 py-3.5">
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            <div class="px-8 py-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-800">All Orders • <span id="totalCount" class="text-blue-600">0</span> total</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-100 text-left text-gray-700 text-sm font-bold uppercase tracking-wider">
+                    <tr>
+                        <th class="px-8 py-5"><input type="checkbox" class="rounded border-gray-400"></th>
+                        <th class="px-8 py-5">Order ID</th>
+                        <th class="px-8 py-5">Customer</th>
+                        <th class="px-8 py-5">Items</th>
+                        <th class="px-8 py-5">Total</th>
+                        <th class="px-8 py-5">Status</th>
+                        <th class="px-8 py-5">Driver</th>
+                        <th class="px-8 py-5">Date</th>
+                        <th class="px-8 py-5">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="ordersTableBody" class="divide-y divide-gray-200">
+                    <!-- Filled by JavaScript -->
+                    </tbody>
+                </table>
+                <div id="noResults" class="text-center py-20 text-gray-500 hidden">
+                    <i class="fas fa-inbox text-6xl mb-4 opacity-30"></i>
+                    <p class="text-xl">No orders found</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const API = 'http://localhost:8080/api/orders';
+
+    // Update Avatar with Real Logged-in User
+    function updateAvatar() {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      const name = user.fullName || user.name || "Admin";
+      const parts = name.trim().split(' ');
+      const initials = parts.length > 1
+        ? (parts[0][0] + parts[parts.length-1][0]).toUpperCase()
+        : parts[0].substring(0,2).toUpperCase();
+
+      const avatar = document.getElementById('adminAvatar');
+      avatar.textContent = initials;
+
+      const colors = ['from-indigo-500 to-purple-600', 'from-emerald-500 to-teal-600', 'from-rose-500 to-pink-600', 'from-amber-500 to-orange-600'];
+      const color = colors[name.length % colors.length];
+      avatar.className = `w-11 h-11 ${color} bg-gradient-to-br rounded-full flex items-center justify-center text-white font-bold text-lg shadow-2xl border-4 border-white transition-all`;
+    }
+
+    // Load Orders with All Filters
+    async function loadOrders() {
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('noResults').classList.add('hidden');
+
+      const search = document.getElementById('filterSearch').value.trim();
+      const status = document.getElementById('filterStatus').value;
+      const from = document.getElementById('filterFrom').value;
+      const to = document.getElementById('filterTo').value;
+
+      const params = new URLSearchParams();
+      if (search) params.append('keyword', search);
+      if (status) params.append('status', status);
+      if (from) params.append('from', from);
+      if (to) params.append('to', to);
+
+      try {
+        const res = await fetch(`${API}${params.toString() ? '?' + params : ''}`);
+        const orders = await res.json();
+
+        document.getElementById('totalCount').textContent = orders.length;
+
+        const tbody = document.getElementById('ordersTableBody');
+        if (orders.length === 0) {
+          tbody.innerHTML = '';
+          document.getElementById('noResults').classList.remove('hidden');
+        } else {
+          tbody.innerHTML = orders.map(o => {
+            const itemsText = (o.items || []).map(i => `${i.product?.name || 'Item'} ×${i.quantity}`).join('<br>');
+            const statusColors = {
+              'Delivered': 'bg-green-100 text-green-800',
+              'Out for Delivery': 'bg-purple-100 text-purple-800',
+              'Processing': 'bg-yellow-100 text-yellow-800',
+              'Returned': 'bg-red-100 text-red-800'
+            };
+            const statusClass = statusColors[o.status] || 'bg-gray-100 text-gray-800';
+
+            return `
+              <tr class="hover:bg-gray-50 transition">
+                <td class="px-8 py-5"><input type="checkbox" class="rounded"></td>
+                <td class="px-8 py-5 font-bold text-blue-600">#${o.orderId || 'ORD-' + o.id}</td>
+                <td class="px-8 py-5 font-medium">${o.customerName || '—'}</td>
+                <td class="px-8 py-5 text-sm text-gray-600">${itemsText || '—'}</td>
+                <td class="px-8 py-5 font-bold text-green-600">R ${Number(o.totalAmount || 0).toFixed(2)}</td>
+                <td class="px-8 py-5">
+                  <select onchange="updateStatus(${o.id}, this.value)" class="px-4 py-2 rounded-full text-xs font-bold ${statusClass} border-0 cursor-pointer">
+                    <option ${o.status==='Processing'?'selected':''}>Processing</option>
+                    <option ${o.status==='Out for Delivery'?'selected':''}>Out for Delivery</option>
+                    <option ${o.status==='Delivered'?'selected':''}>Delivered</option>
+                    <option ${o.status==='Returned'?'selected':''}>Returned</option>
+                  </select>
+                </td>
+                <td class="px-8 py-5">${o.driver?.fullName || '—'}</td>
+                <td class="px-8 py-5 text-gray-500">${o.orderDate ? new Date(o.orderDate).toLocaleDateString() : '—'}</td>
+                <td class="px-8 py-5">
+                  <button onclick="viewOrder(${o.id})" class="text-blue-600 hover:text-blue-800 font-bold">View →</button>
+                </td>
+              </tr>`;
+          }).join('');
+        }
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-10 text-red-600">Failed to load orders</td></tr>`;
+      } finally {
+        document.getElementById('loading').classList.add('hidden');
+      }
+    }
+
+    function viewOrder(id) {
+      window.location.href = `/admin/order-detail.html?id=${id}`;
+    }
+
+    async function updateStatus(id, status) {
+      await fetch(`${API}/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      loadOrders();
+    }
+
+    function exportCsv() {
+      window.location.href = `${API}/export`;
+    }
+
+    // Live Search & Filters
+    document.getElementById('searchInput').addEventListener('input', loadOrders);
+    document.getElementById('filterSearch').addEventListener('input', loadOrders);
+    document.getElementById('filterStatus').addEventListener('change', loadOrders);
+    document.getElementById('filterFrom').addEventListener('change', loadOrders);
+    document.getElementById('filterTo').addEventListener('change', loadOrders);
+
+    // Initialize
+    updateAvatar();
+    loadOrders();
+</script>
+</body>
+</html>

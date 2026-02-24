@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Management • H2OHub Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <!-- Google Maps API (replace YOUR_API_KEY with your actual key from https://developers.google.com/maps/documentation/javascript/get-api-key) -->
+    <script async src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white shadow-xl flex flex-col">
+        <div class="p-6 border-b border-gray-200">
+            <h1 class="text-2xl font-bold text-blue-700">H2OHub Admin</h1>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-1">
+            <a href="dashboard.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="user-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-users"></i> User Management
+            </a>
+            <a href="product-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-box"></i> Product Management
+            </a>
+            <a href="order-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-shopping-bag"></i> Order Management
+            </a>
+            <a href="partner-management.html" class="flex items-center gap-3 px-4 py-3 text-blue-700 bg-blue-50 border-l-4 border-blue-700 font-medium rounded-r-lg">
+                <i class="fas fa-handshake"></i> Partner Management
+            </a>
+            <a href="report-analytics.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-chart-bar"></i> Reports & Analytics
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col">
+        <header class="bg-white shadow-sm border-b border-gray-200 px-8 py-5">
+            <div class="flex justify-between items-center">
+                <div class="relative max-w-md w-full">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input id="searchInput" type="text" placeholder="Search partners by name, phone or vehicle..."
+                           class="w-full pl-12 pr-6 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                </div>
+                <div class="flex items-center gap-5">
+                    <button class="relative p-2 hover:bg-gray-100 rounded-xl transition">
+                        <i class="fas fa-bell text-xl text-gray-600"></i>
+                        <span class="absolute top-1 right-1 h-2.5 w-2.5 bg-red-500 rounded-full animate-pulse"></span>
+                    </button>
+                    <div class="w-11 h-11 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                        ON
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-8 overflow-y-auto">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">Partner Management</h1>
+                    <p class="text-gray-600 mt-1">Manage delivery drivers and business partners</p>
+                </div>
+                <button onclick="openAddPartnerModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3.5 rounded-xl font-medium flex items-center gap-2 shadow-lg transition">
+                    <i class="fas fa-user-plus"></i> Add New Partner
+                </button>
+            </div>
+
+            <!-- Live Map + Stats -->
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8">
+                <div class="xl:col-span-2 bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+                    <div class="p-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                        <h3 class="font-semibold text-gray-800">Live Driver Locations</h3>
+                        <span id="onlineCount" class="text-sm text-green-600 font-medium">0 drivers online</span>
+                    </div>
+                    <div id="map" class="h-96"></div> <!-- Map will load here -->
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-600">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Active Drivers</p>
+                                <p id="activeDrivers" class="text-3xl font-bold text-gray-900">0</p>
+                            </div>
+                            <i class="fas fa-truck text-4xl text-green-600 opacity-20"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-600">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Today's Deliveries</p>
+                                <p class="text-3xl font-bold text-gray-900">67</p>
+                            </div>
+                            <i class="fas fa-check-circle text-4xl text-blue-600 opacity-20"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Partners Grid -->
+            <h2 class="text-xl font-semibold text-gray-800 mb-6">Delivery Partners</h2>
+            <div id="partners-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <!-- Cards will be injected here by JavaScript -->
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Add New Partner Modal -->
+<div id="addPartnerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-lg">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Add New Partner</h2>
+            <button onclick="closeAddPartnerModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <form id="addPartnerForm">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" name="fullName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <input type="tel" name="phone" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Vehicle Make & Model</label>
+                    <input type="text" name="vehicleMakeModel" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Vehicle Registration</label>
+                    <input type="text" name="vehicleRegistration" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select name="status" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="ONLINE">Online</option>
+                        <option value="OFFLINE">Offline</option>
+                        <option value="BUSY">Busy</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Latitude</label>
+                        <input type="number" step="any" name="currentLat" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Longitude</label>
+                        <input type="number" step="any" name="currentLng" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-4">
+                <button type="button" onclick="closeAddPartnerModal()" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300">Cancel</button>
+                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Add Partner</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    const API_URL = 'http://localhost:8080/api/partners';
+    let map;
+    let markers = []; // To track and update markers
+
+    // Google Maps Init
+    function initMap() {
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: { lat: -26.2041, lng: 28.0473 }, // Default to Johannesburg area (update as needed)
+        zoom: 10,
+        mapTypeControl: false,
+        streetViewControl: false
+      });
+      // Load partners to add initial markers
+      loadPartners();
+    }
+
+    async function loadPartners(query = '') {
+      try {
+        const url = query ? `${API_URL}/search?q=${encodeURIComponent(query)}` : API_URL;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('API not reachable');
+        const partners = await response.json();
+
+        const container = document.getElementById('partners-grid');
+        container.innerHTML = '';
+
+        if (partners.length === 0) {
+          container.innerHTML = '<p class="col-span-full text-center text-gray-500 py-10">No partners found</p>';
+          return;
+        }
+
+        // Clear existing markers
+        markers.forEach(marker => marker.setMap(null));
+        markers = [];
+
+        let onlineCount = 0;
+
+        partners.forEach(p => {
+          const statusColor = p.status === 'ONLINE' ? 'from-green-500 to-green-600' : 'from-gray-400 to-gray-500';
+          const statusBadge = p.status === 'ONLINE'
+            ? 'bg-green-100 text-green-800'
+            : 'bg-gray-100 text-gray-800';
+
+          container.innerHTML += `
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-xl transition">
+              <div class="bg-gradient-to-r ${statusColor} h-2"></div>
+              <div class="p-6">
+                <div class="flex items-center gap-4 mb-4">
+                  <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user text-3xl text-gray-600"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-semibold">${p.fullName || 'No Name'}</h3>
+                    <p class="text-sm text-gray-500">${p.vehicleInfo || 'No vehicle'}</p>
+                  </div>
+                </div>
+                <div class="space-y-2 text-sm">
+                  <p><i class="fas fa-phone text-gray-400 mr-2"></i>${p.phone || '-'}</p>
+                  <p><i class="fas fa-map-marker-alt text-gray-400 mr-2"></i>
+                    ${p.lat && p.lng ? p.lat.toFixed(4) + ', ' + p.lng.toFixed(4) : 'Location off'}
+                  </p>
+                  <span class="inline-block px-3 py-1 rounded-full text-xs font-medium ${statusBadge}">
+                    ${p.status || 'UNKNOWN'}
+                  </span>
+                </div>
+              </div>
+            </div>`;
+
+          // Add marker if location available and ONLINE
+          if (p.lat && p.lng && p.status === 'ONLINE') {
+            const marker = new google.maps.Marker({
+              position: { lat: p.lat, lng: p.lng },
+              map: map,
+              title: p.fullName,
+              icon: {
+                url: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png' // Green for online
+              }
+            });
+            markers.push(marker);
+            onlineCount++;
+          }
+        });
+
+        // Update online count in map header
+        document.getElementById('onlineCount').textContent = `${onlineCount} drivers online`;
+
+        // Optional: Auto-zoom to fit all markers
+        if (markers.length > 0) {
+          const bounds = new google.maps.LatLngBounds();
+          markers.forEach(m => bounds.extend(m.getPosition()));
+          map.fitBounds(bounds);
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById('partners-grid').innerHTML =
+          `<p class="col-span-full text-center text-red-600 py-10">
+             Cannot connect to backend. Is Spring Boot running on port 8080?
+           </p>`;
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_URL}/stats`);
+        const stats = await res.json();
+        document.getElementById('activeDrivers').textContent = stats.activeDrivers;
+        // onlineCount is now updated in loadPartners
+      } catch (e) {
+        console.error('Stats failed', e);
+      }
+    }
+
+    // Modal Functions
+    function openAddPartnerModal() {
+      document.getElementById('addPartnerModal').classList.remove('hidden');
+    }
+
+    function closeAddPartnerModal() {
+      document.getElementById('addPartnerModal').classList.add('hidden');
+      document.getElementById('addPartnerForm').reset();
+    }
+
+    // Form Submit
+    document.getElementById('addPartnerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      data.currentLat = parseFloat(data.currentLat) || null;
+      data.currentLng = parseFloat(data.currentLng) || null;
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!response.ok) throw new Error('Failed to add partner');
+        closeAddPartnerModal();
+        loadPartners(); // Refresh list and map
+        loadStats();
+        alert('Partner added successfully!');
+      } catch (err) {
+        alert('Error adding partner: ' + err.message);
+      }
+    });
+
+    // Search functionality
+    document.getElementById('searchInput')?.addEventListener('input', (e) => {
+      loadPartners(e.target.value.trim());
+    });
+
+    // Load everything when page opens
+    window.addEventListener('load', () => {
+      // initMap is called by Google script callback
+      loadStats();
+    });
+</script>
+</body>
+</html>

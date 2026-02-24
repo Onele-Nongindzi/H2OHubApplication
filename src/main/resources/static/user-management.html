@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management • H2OHub Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white shadow-xl flex flex-col">
+        <div class="p-6 border-b border-gray-200">
+            <h1 class="text-2xl font-bold text-blue-700">H2OHub Admin</h1>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-1">
+            <a href="dashboard.html" class="flex items-center gap-3 px-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="user-management.html" class="flex items-center gap-3 px-4 py-3 text-blue-700 bg-blue-50 border-l-4 border-blue-700 font-medium rounded-r-lg">
+                <i class="fas fa-users"></i> User Management
+            </a>
+            <a href="product-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-box"></i> Product Management
+            </a>
+            <a href="order-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-shopping-bag"></i> Order Management
+            </a>
+            <a href="partner-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-handshake"></i> Partner Management
+            </a>
+            <a href="report-analytics.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-chart-line"></i> Reports & Analytics
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col">
+        <!-- Top Bar -->
+        <header class="bg-white shadow-sm border-b border-gray-200 px-8 py-5">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-4 max-w-xl w-full">
+                    <div class="relative flex-1">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" placeholder="Search users by name, email or phone..."
+                               class="w-full pl-12 pr-6 py-3.5 bg-gray-50 border border-gray-200 rounded-xl">
+                    </div>
+                    <select class="px-5 py-3.5 border border-gray-200 rounded-xl bg-white">
+                        <option>All Roles</option>
+                        <option>Admin</option>
+                        <option>Staff</option>
+                        <option>Customer</option>
+                        <option>Driver</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-5">
+                    <button class="relative p-2 hover:bg-gray-100 rounded-xl transition">
+                        <i class="fas fa-bell text-xl text-gray-600"></i>
+                        <span class="absolute top-1 right-1 h-2.5 w-2.5 bg-red-500 rounded-full animate-pulse"></span>
+                    </button>
+                    <div class="w-11 h-11 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                        ON
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">User Management</h1>
+                    <p class="text-gray-600 mt-1">Manage customers, staff, and admin accounts</p>
+                </div>
+                <button onclick="openAddUserModal()" class="bg-blue-700 hover:bg-blue-800 text-white px-6 py-3.5 rounded-xl font-medium flex items-center gap-2 shadow-lg transition">
+                    <i class="fas fa-user-plus"></i>
+                    Add New User
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-600">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Users</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-1">1,284</p>
+                        </div>
+                        <i class="fas fa-users text-4xl text-blue-600 opacity-20"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-600">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Active Today</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-1">892</p>
+                        </div>
+                        <i class="fas fa-user-check text-4xl text-green-600 opacity-20"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-orange-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Pending Approval</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-1">23</p>
+                        </div>
+                        <i class="fas fa-user-clock text-4xl text-orange-500 opacity-20"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-600">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Admins & Staff</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-1">18</p>
+                        </div>
+                        <i class="fas fa-user-shield text-4xl text-purple-600 opacity-20"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="font-semibold text-gray-800">All Users</h3>
+                    <div class="text-sm text-gray-500">1,284 total • 892 active</div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="usersTableBody" class="divide-y divide-gray-200">
+                        <!-- JavaScript will fill this automatically -->
+                        <tr>
+                            <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                <i class="fas fa-spinner fa-spin text-2xl"></i> Loading users...
+                            </td>
+                        </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<!-- Add User Modal -->
+<div id="addUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold text-gray-800">Add New User</h3>
+            <button onclick="closeAddUserModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+        </div>
+
+        <form id="addUserForm">
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <input type="text" id="fullName" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="John Doe">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <input type="email" id="email" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="user@example.com">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                    <input type="text" id="phone" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500" placeholder="+27 81 234 5678">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                    <select id="role" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                        <option value="CUSTOMER">Customer</option>
+                        <option value="DRIVER">Driver</option>
+                        <option value="STAFF">Staff</option>
+                        <option value="ADMIN">Admin</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" id="superAdmin">
+                    <label for="superAdmin" class="text-sm text-gray-700">Make Super Administrator</label>
+                </div>
+            </div>
+
+            <div class="flex gap-3 mt-8">
+                <button type="button" onclick="closeAddUserModal()" class="flex-1 py-3 border border-gray-300 rounded-xl hover:bg-gray-50 transition">
+                    Cancel
+                </button>
+                <button type="submit" class="flex-1 bg-blue-700 hover:bg-blue-800 text-white py-3 rounded-xl font-medium transition">
+                    Add User
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    const API_BASE = 'http://localhost:8080/api/users';
+
+    // Fix date format
+    const formatDate = (dateStr) => {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    };
+
+    // Role badge
+    const getRoleBadge = (role, isSuperAdmin) => {
+      if (isSuperAdmin) {
+        return `<span class="px-3 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800 flex items-center gap-1 w-fit">
+                  <i class="fas fa-crown"></i> Super Administrator
+                </span>`;
+      }
+      const map = {
+        ADMIN:   `<span class="px-3 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">Admin</span>`,
+        STAFF:   `<span class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Staff</span>`,
+        DRIVER:  `<span class="px-3 py-1 text-xs font-semibold rounded-full bg-teal-100 text-teal-800">Driver</span>`,
+        CUSTOMER:`<span class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">Customer</span>`
+      };
+      return map[role] || map.CUSTOMER;
+    };
+
+    // Status badge
+    const getStatusBadge = (status) => {
+      const map = {
+        ACTIVE:   `<span class="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Active</span>`,
+        PENDING:  `<span class="px-3 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Pending</span>`,
+        REJECTED: `<span class="px-3 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Rejected</span>`,
+        INACTIVE: `<span class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600">Inactive</span>`
+      };
+      return map[status] || map.INACTIVE;
+    };
+
+    // Render one user row
+    const renderUserRow = (user) => {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-gray-50 transition';
+      tr.innerHTML = `
+        <td class="px-6 py-4 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg ${user.superAdmin ? 'bg-indigo-600' : 'bg-gradient-to-br from-purple-500 to-pink-500'}">
+            ${user.avatarInitials}
+          </div>
+          <div>
+            <p class="font-medium text-gray-900">${user.fullName}</p>
+            <p class="text-sm text-gray-500">${user.roleDisplay}</p>
+          </div>
+        </td>
+        <td class="px-6 py-4 text-sm text-gray-600">
+          ${user.email}<br>${user.phone}
+        </td>
+        <td class="px-6 py-4">${getRoleBadge(user.role, user.superAdmin)}</td>
+        <td class="px-6 py-4">${getStatusBadge(user.status)}</td>
+        <td class="px-6 py-4 text-sm text-gray-500">${formatDate(user.joinedDate)}</td>
+        <td class="px-6 py-4 text-sm">
+          ${user.status === 'PENDING' ? `
+            <button onclick="approveUser(${user.id})" class="text-green-600 hover:text-green-800 font-medium mr-4">Approve</button>
+            <button onclick="rejectUser(${user.id})" class="text-red-600 hover:text-red-800 font-medium">Reject</button>
+          ` : `<button class="text-blue-600 hover:text-blue-800 font-medium">Edit</button>`}
+        </td>
+      `;
+      return tr;
+    };
+
+    // Load users (with search + filter)
+    async function loadUsers() {
+      const searchInput = document.querySelector('input[placeholder*="Search"]');
+      const roleSelect = document.querySelector('select');
+      const search = searchInput?.value.trim();
+      const role = roleSelect?.value;
+
+      let url = API_BASE;
+      const params = new URLSearchParams();
+      if (search) params.append('search', search);
+      if (role && role !== 'All Roles') params.append('role', role);
+      if ([...params].length > 0) url += '?' + params;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const users = await res.json();
+
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = '';
+
+        if (users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-12 text-center text-gray-500">No users found</td></tr>`;
+          return;
+        }
+
+        users.forEach(user => tbody.appendChild(renderUserRow(user)));
+      } catch (err) {
+        console.error(err);
+        document.getElementById('usersTableBody').innerHTML =
+          `<tr><td colspan="6" class="px-6 py-12 text-center text-red-600">Failed to load users<br><small>Check if backend is running on http://localhost:8080</small></td></tr>`;
+      }
+    }
+
+    // Load stats
+    async function loadStats() {
+      try {
+        const res = await fetch(API_BASE + '/stats');
+        const stats = await res.json();
+
+        document.querySelector('[data-stat="totalUsers"] p.text-3xl').textContent = Number(stats.totalUsers).toLocaleString();
+        document.querySelector('[data-stat="activeToday"] p.text-3xl').textContent = Number(stats.activeToday).toLocaleString();
+        document.querySelector('[data-stat="pendingApproval"] p.text-3xl').textContent = Number(stats.pendingApproval).toLocaleString();
+        document.querySelector('[data-stat="adminsAndStaff"] p.text-3xl').textContent = Number(stats.adminsAndStaff).toLocaleString();
+      } catch (e) {
+        console.error('Stats failed:', e);
+      }
+    }
+
+    // Approve / Reject
+    window.approveUser = async (id) => {
+      if (!confirm('Approve this user?')) return;
+      await fetch(`${API_BASE}/${id}/approve`, { method: 'POST' });
+      loadUsers();
+      loadStats();
+    };
+
+    window.rejectUser = async (id) => {
+      if (!confirm('Reject this user?')) return;
+      await fetch(`${API_BASE}/${id}/reject`, { method: 'POST' });
+      loadUsers();
+      loadStats();
+    };
+
+    // Live search & filter
+    const debounce = (func, delay) => {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => func.apply(this, args), delay);
+      };
+    };
+
+    document.querySelector('input[placeholder*="Search"]').addEventListener('input', debounce(loadUsers, 400));
+    document.querySelector('select').addEventListener('change', loadUsers);
+
+
+    // Initial load
+    window.addEventListener('load', () => {
+      loadUsers();
+      loadStats();
+    });
+
+</script>
+</body>
+</html>

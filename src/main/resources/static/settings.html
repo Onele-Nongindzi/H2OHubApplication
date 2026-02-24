@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings • H2OHub Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white shadow-xl flex flex-col">
+        <div class="p-6 border-b border-gray-200">
+            <h1 class="text-2xl font-bold text-blue-700">H2OHub Admin</h1>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-1">
+            <a href="dashboard.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="user-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-users"></i> User Management
+            </a>
+            <a href="product-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-box"></i> Product Management
+            </a>
+            <a href="order-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-shopping-bag"></i> Order Management
+            </a>
+            <a href="partner-management.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-handshake"></i> Partner Management
+            </a>
+            <a href="report-analytics.html" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-r-lg transition">
+                <i class="fas fa-chart-line"></i> Reports & Analytics
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 px-4 py-3 text-blue-700 bg-blue-50 border-l-4 border-blue-700 font-medium rounded-r-lg">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col">
+        <header class="bg-white shadow-sm border-b border-gray-200 px-8 py-5">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-semibold text-gray-800">System Settings</h2>
+                <div class="flex items-center gap-5">
+                    <button class="relative p-2 hover:bg-gray-100 rounded-xl transition">
+                        <i class="fas fa-bell text-xl text-gray-600"></i>
+                        <span class="absolute top-1 right-1 h-2.5 w-2.5 bg-red-500 rounded-full animate-pulse"></span>
+                    </button>
+
+                    <!-- Dynamic Avatar with Initials -->
+                    <!-- DYNAMIC AVATAR - WILL SHOW REAL INITIALS -->
+                    <div id="adminAvatar" class="w-11 h-11 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-xl border-3 border-white transition-all duration-300">
+                        ??
+                    </div>
+        </header>
+
+        <main class="flex-1 p-8 overflow-y-auto">
+            <div class="max-w-5xl mx-auto">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-800">Settings</h1>
+                        <p class="text-gray-600 mt-1">Manage your account and system preferences</p>
+                    </div>
+                    <button id="saveBtn" class="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3.5 rounded-xl font-medium shadow-lg transition flex items-center gap-2">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Left Column -->
+                    <div class="lg:col-span-2 space-y-8">
+                        <!-- Profile -->
+                        <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-200">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-8 flex items-center gap-3">
+                                <i class="fas fa-user-circle text-blue-600 text-3xl"></i> Admin Profile
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                    <input id="fullName" type="text" class="w-full px-5 py-3.5 border border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition text-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                                    <input type="email" value="nongindzi@h2ohub.co.za" readonly class="w-full px-5 py-3.5 bg-gray-100 border border-gray-300 rounded-xl text-gray-600 font-medium text-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                    <input id="phone" type="tel" class="w-full px-5 py-3.5 border border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition text-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                                    <input type="text" value="Super Administrator" readonly class="w-full px-5 py-3.5 bg-gradient-to-r from-purple-100 to-pink-100 border border-purple-300 rounded-xl text-purple-800 font-bold text-lg">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Change Password -->
+                        <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-200">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-8 flex items-center gap-3">
+                                <i class="fas fa-lock text-blue-600 text-3xl"></i> Change Password
+                            </h3>
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+                                    <input id="currentPassword" type="password" placeholder="Enter current password" class="w-full px-5 py-3.5 border border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 text-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+                                    <input id="newPassword" type="password" placeholder="Minimum 6 characters" class="w-full px-5 py-3.5 border border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 text-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
+                                    <input id="confirmPassword" type="password" placeholder="Type again to confirm" class="w-full px-5 py-3.5 border border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 text-lg">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="space-y-8">
+                        <!-- Notifications -->
+                        <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-200">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-8 flex items-center gap-3">
+                                <i class="fas fa-bell text-blue-600 text-3xl"></i> Notifications
+                            </h3>
+                            <div class="space-y-6">
+                                <label class="flex items-center justify-between cursor-pointer">
+                                    <div>
+                                        <p class="font-medium text-gray-800">Email Notifications</p>
+                                        <p class="text-sm text-gray-500">Receive order & system alerts</p>
+                                    </div>
+                                    <input id="emailNotif" type="checkbox" class="w-6 h-6 text-blue-600 rounded focus:ring-blue-500">
+                                </label>
+                                <label class="flex items-center justify-between cursor-pointer">
+                                    <div>
+                                        <p class="font-medium text-gray-800">SMS Alerts</p>
+                                        <p class="text-sm text-gray-500">Critical updates via SMS</p>
+                                    </div>
+                                    <input id="smsNotif" type="checkbox" class="w-6 h-6 text-blue-600 rounded focus:ring-blue-500">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Appearance -->
+                        <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-200">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-8 flex items-center gap-3">
+                                <i class="fas fa-moon text-blue-600 text-3xl"></i> Appearance
+                            </h3>
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <div>
+                                    <p class="font-medium text-gray-800">Dark Mode</p>
+                                    <p class="text-sm text-gray-500">Easier on the eyes at night</p>
+                                </div>
+                                <input id="darkMode" type="checkbox" class="w-6 h-6 text-blue-600 rounded focus:ring-blue-500">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // Generate initials from full name
+    function generateInitials(name) {
+      if (!name || name.trim() === '') return '??';
+      const parts = name.trim().split(' ');
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    // Generate beautiful unique gradient based on name
+    function getAvatarColor(name) {
+      let hash = 0;
+      for (let i = 0; i < name.length; i++) {
+        hash = name.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const colors = [
+        'from-blue-500 to-purple-600',
+        'from-green-500 to-teal-600',
+        'from-pink-500 to-rose-600',
+        'from-yellow-500 to-orange-600',
+        'from-indigo-500 to-purple-700',
+        'from-red-500 to-pink-600',
+        'from-cyan-500 to-blue-600',
+        'from-emerald-500 to-teal-700'
+      ];
+      return colors[Math.abs(hash) % colors.length];
+    }
+
+    // Update avatar with correct initials + color
+    function updateAdminAvatar(fullName) {
+      const avatar = document.getElementById('adminAvatar');
+      if (!avatar) return;
+
+      const initials = generateInitials(fullName);
+      const gradient = getAvatarColor(fullName || 'user');
+
+      avatar.textContent = initials;
+      avatar.className = `w-11 h-11 ${gradient} bg-gradient-to-br rounded-full flex items-center justify-center text-white font-bold text-lg shadow-xl border-3 border-white transition-all duration-500`;
+    }
+
+    // Call this when you load user data
+    async function loadCurrentUser() {
+      try {
+        const res = await fetch('http://localhost:8080/api/settings');
+        const user = await res.json();
+
+        // Update full name field
+        document.getElementById('fullName').value = user.fullName || '';
+
+        // UPDATE AVATAR WITH REAL INITIALS
+        updateAdminAvatar(user.fullName);
+      } catch (err) {
+        console.error('Could not load user');
+        updateAdminAvatar('Guest');
+      }
+    }
+
+    // Also update live when user types new name
+    document.getElementById('fullName')?.addEventListener('input', (e) => {
+      updateAdminAvatar(e.target.value);
+    });
+
+    // Run on page load
+    loadCurrentUser();
+
+        const API = 'http://localhost:8080/api/settings';
+
+        // Load settings from backend
+        async function loadSettings() {
+          try {
+            const res = await fetch(API);
+            if (!res.ok) throw new Error('Failed to load');
+            const data = await res.json();
+
+            document.getElementById('fullName').value = data.fullName || '';
+            document.getElementById('phone').value = data.phone || '';
+            document.getElementById('emailNotif').checked = data.emailNotifications || false;
+            document.getElementById('smsNotif').checked = data.smsNotifications || false;
+            document.getElementById('darkMode').checked = data.darkMode || false;
+
+            // Apply dark mode
+            if (data.darkMode) {
+              document.documentElement.classList.add('dark');
+            } else {
+              document.documentElement.classList.remove('dark');
+            }
+          } catch (err) {
+            console.error('Load failed:', err);
+          }
+        }
+
+        // Save button — FIXED & BULLETPROOF
+        document.getElementById('saveBtn').addEventListener('click', async () => {
+          const newPass = document.getElementById('newPassword').value.trim();
+          const confirmPass = document.getElementById('confirmPassword').value.trim();
+          const currentPass = document.getElementById('currentPassword').value;
+
+          // Only validate password fields if user typed something
+          if (newPass || confirmPass) {
+            if (!newPass || !confirmPass) {
+              Swal.fire('Error', 'Please fill both new password fields or leave them empty', 'error');
+              return;
+            }
+            if (newPass !== confirmPass) {
+              Swal.fire('Error', 'New passwords do not match!', 'error');
+              return;
+            }
+            if (newPass.length < 6) {
+              Swal.fire('Error', 'New password must be at least 6 characters', 'error');
+              return;
+            }
+            if (!currentPass) {
+              Swal.fire('Error', 'Current password is required to change password', 'error');
+              return;
+            }
+          }
+
+          const payload = {
+            fullName: document.getElementById('fullName').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            currentPassword: currentPass || null,
+            newPassword: newPass || null,
+            emailNotifications: document.getElementById('emailNotif').checked,
+            smsNotifications: document.getElementById('smsNotif').checked,
+            darkMode: document.getElementById('darkMode').checked
+          };
+
+          try {
+            const res = await fetch(`${API}/save`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            const msg = await res.text();
+
+            if (res.ok) {
+              Swal.fire({
+                icon: 'success',
+                title: 'Saved!',
+                text: msg || 'Settings updated successfully',
+                timer: 2000,
+                showConfirmButton: false
+              });
+              // Clear password fields after success
+              document.getElementById('currentPassword').value = '';
+              document.getElementById('newPassword').value = '';
+              document.getElementById('confirmPassword').value = '';
+            } else {
+              Swal.fire('Failed', msg, 'error');
+            }
+          } catch (err) {
+            Swal.fire('Error', 'Cannot connect to server', 'error');
+          }
+        });
+
+        // Live dark mode preview
+        document.getElementById('darkMode').addEventListener('change', (e) => {
+          if (e.target.checked) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+    // Function to generate initials from full name
+    function generateInitials(name) {
+      if (!name) return "??";
+      const parts = name.trim().split(' ');
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + (parts[parts.length - 1][0] || '')).toUpperCase();
+    }
+
+    // Update avatar initials
+    function updateAvatar(name) {
+      const avatar = document.getElementById('adminAvatar');
+      if (avatar) {
+        avatar.textContent = generateInitials(name);
+      }
+    }
+
+    // Call this when loading settings
+    async function loadSettings() {
+      try {
+        const res = await fetch('http://localhost:8080/api/settings');
+        const data = await res.json();
+
+        document.getElementById('fullName').value = data.fullName || '';
+        document.getElementById('phone').value = data.phone || '';
+        document.getElementById('emailNotif').checked = data.emailNotifications || false;
+        document.getElementById('smsNotif').checked = data.smsNotifications || false;
+        document.getElementById('darkMode').checked = data.darkMode || false;
+
+        // UPDATE AVATAR WITH REAL INITIALS
+        updateAvatar(data.fullName);
+
+        if (data.darkMode) document.documentElement.classList.add('dark');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Also update avatar when user types new name
+    document.getElementById('fullName')?.addEventListener('input', (e) => {
+      updateAvatar(e.target.value);
+    })
+        });
+
+        // Load on page start
+        loadSettings();
+</script>
+</body>
+</html>
